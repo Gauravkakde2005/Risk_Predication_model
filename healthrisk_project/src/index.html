@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Risk Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        textarea, input, select {
+            margin-top: 5px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Health Risk Prediction</h1>
+
+        <label for="patient-select">Select Example Patient:</label>
+        <select id="patient-select">
+            <option value="">--Choose a patient--</option>
+            <option value="0">P0001 - 69/Female</option>
+            <option value="1">P0002 - 61/Male</option>
+            <option value="2">P0003 - 29/Male</option>
+            <option value="3">P0004 - 63/Male</option>
+            <option value="4">P0005 - 46/Female</option>
+        </select>
+
+        <form id="prediction-form">
+            <label for="Symptoms">Symptoms:</label>
+            <textarea id="Symptoms" name="Symptoms"></textarea>
+
+            <label for="Doctor_Notes">Doctor Notes:</label>
+            <textarea id="Doctor_Notes" name="Doctor_Notes"></textarea>
+
+            <label for="Medical_History">Medical History:</label>
+            <textarea id="Medical_History" name="Medical_History"></textarea>
+
+            <label for="Lab_Reports">Lab Reports:</label>
+            <textarea id="Lab_Reports" name="Lab_Reports"></textarea>
+
+            <label for="Medications">Medications:</label>
+            <textarea id="Medications" name="Medications"></textarea>
+
+            <label for="Lifestyle">Lifestyle:</label>
+            <textarea id="Lifestyle" name="Lifestyle"></textarea>
+
+            <label for="Age">Age:</label>
+            <input type="number" id="Age" name="Age">
+
+            <button type="submit">Predict</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const patients = [
+            {
+                Symptoms: "Memory loss, confusion",
+                Doctor_Notes: "Reports difficulty breathing, requires further evaluation",
+                Medical_History: "Stroke history",
+                Lab_Reports: "High blood sugar",
+                Medications: "Ibuprofen",
+                Lifestyle: "Healthy diet",
+                Age: 69
+            },
+            {
+                Symptoms: "Shortness of breath, dizziness",
+                Doctor_Notes: "Nausea reported, possible gastrointestinal issue",
+                Medical_History: "Arthritis",
+                Lab_Reports: "High blood pressure",
+                Medications: "Levothyroxine",
+                Lifestyle: "Smoker",
+                Age: 61
+            },
+            {
+                Symptoms: "Shortness of breath, dizziness",
+                Doctor_Notes: "Sudden weight loss unexplained, requires evaluation",
+                Medical_History: "Arthritis",
+                Lab_Reports: "Irregular heartbeat detected",
+                Medications: "Omeprazole",
+                Lifestyle: "Drinker",
+                Age: 29
+            },
+            {
+                Symptoms: "High fever, body aches",
+                Doctor_Notes: "Mild symptoms but family history is concerning",
+                Medical_History: "Asthma",
+                Lab_Reports: "High cholesterol",
+                Medications: "Aspirin",
+                Lifestyle: "Active",
+                Age: 63
+            },
+            {
+                Symptoms: "Joint pain, swelling",
+                Doctor_Notes: "Heart palpitations observed, needs ECG",
+                Medical_History: "No known history",
+                Lab_Reports: "High blood sugar",
+                Medications: "Omeprazole",
+                Lifestyle: "Drinker",
+                Age: 46
+            }
+        ];
+
+        const form = document.getElementById("prediction-form");
+        const resultDiv = document.getElementById("result");
+        const patientSelect = document.getElementById("patient-select");
+
+        // Pre-fill form when a patient is selected
+        patientSelect.addEventListener("change", () => {
+            const idx = patientSelect.value;
+            if (idx === "") return;
+
+            const p = patients[idx];
+            document.getElementById("Symptoms").value = p.Symptoms;
+            document.getElementById("Doctor_Notes").value = p.Doctor_Notes;
+            document.getElementById("Medical_History").value = p.Medical_History;
+            document.getElementById("Lab_Reports").value = p.Lab_Reports;
+            document.getElementById("Medications").value = p.Medications;
+            document.getElementById("Lifestyle").value = p.Lifestyle;
+            document.getElementById("Age").value = p.Age;
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const data = {
+                Symptoms: document.getElementById("Symptoms").value,
+                Doctor_Notes: document.getElementById("Doctor_Notes").value,
+                Medical_History: document.getElementById("Medical_History").value,
+                Lab_Reports: document.getElementById("Lab_Reports").value,
+                Medications: document.getElementById("Medications").value,
+                Lifestyle: document.getElementById("Lifestyle").value,
+                Age: parseInt(document.getElementById("Age").value)
+            };
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+
+                const result = await response.json();
+                resultDiv.innerHTML = `<strong>Prediction:</strong> ${result.prediction}<br>
+                                       <strong>Probabilities:</strong> ${JSON.stringify(result.probabilities)}`;
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html>

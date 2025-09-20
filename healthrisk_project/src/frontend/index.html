@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Risk Prediction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Health Risk Prediction</h1>
+        <form id="prediction-form">
+            <label for="Symptoms">Symptoms:</label>
+            <textarea id="Symptoms" name="Symptoms"></textarea>
+
+            <label for="Doctor_Notes">Doctor Notes:</label>
+            <textarea id="Doctor_Notes" name="Doctor_Notes"></textarea>
+
+            <label for="Medical_History">Medical History:</label>
+            <textarea id="Medical_History" name="Medical_History"></textarea>
+
+            <label for="Lab_Reports">Lab Reports:</label>
+            <textarea id="Lab_Reports" name="Lab_Reports"></textarea>
+
+            <label for="Medications">Medications:</label>
+            <textarea id="Medications" name="Medications"></textarea>
+
+            <label for="Lifestyle">Lifestyle:</label>
+            <textarea id="Lifestyle" name="Lifestyle"></textarea>
+
+            <label for="Age">Age:</label>
+            <input type="number" id="Age" name="Age">
+
+            <button type="submit">Predict</button>
+        </form>
+        <div id="result"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
